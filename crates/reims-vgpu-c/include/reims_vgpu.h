@@ -916,6 +916,9 @@ typedef struct {
   // through each move in several processes, which takes an emulated guest much CPU time. At
   // 0 it is sent each move as it comes. Refused (RVG_ERR_INVALID_ARGUMENT): any other value.
   uint32_t guest_cpu_emulated;
+  // Start with clipboard sharing off (1) or on (0). The current host preference applies
+  // even when loading a snapshot. Other values are RVG_ERR_INVALID_ARGUMENT.
+  uint32_t clipboard_disabled;
 } RvgGraphicsDeviceConfig;
 
 // `write(ctx, data, length)`: take the next `length` bytes of a snapshot, at `data`, which the
@@ -1266,6 +1269,21 @@ void *rvg_graphics_device_scanouts(const RvgGraphicsDevice *device, uint64_t *si
 // # Safety
 // `device` is a live graphics device handle.
 uint32_t rvg_graphics_device_scanouts_open(const RvgGraphicsDevice *device);
+
+// Whether the host permits clipboard sharing (1 or 0), independent of keyboard focus.
+// On any thread, with or without the host lock. Waits for nothing and never calls back.
+//
+// # Safety
+// `device` is a live graphics device handle.
+uint32_t rvg_graphics_device_clipboard_enabled(const RvgGraphicsDevice *device);
+
+// Allow clipboard sharing (1) or stop it (0), leaving both clipboards intact. Other values
+// or a NULL device give RVG_ERR_INVALID_ARGUMENT. Guest resets and snapshot loads preserve
+// the preference. On any thread, with or without the host lock. Never calls back.
+//
+// # Safety
+// `device` is NULL or a live graphics device handle.
+RvgStatus rvg_graphics_device_set_clipboard_enabled(RvgGraphicsDevice *device, uint32_t enabled);
 
 // Plugs display `display` in (`connected` 1) or out (0), on a device whose displays have a
 // connected state (RvgGraphicsDeviceConfig's `connected_displays`). A guest whose driver took the
