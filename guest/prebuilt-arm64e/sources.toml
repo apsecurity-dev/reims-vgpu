@@ -3,8 +3,8 @@
 # when a source or an output differs from its SHA-256 here (guest/tools/prebuilt.py).
 # [built] records the local toolchain; every input is in the tree.
 [built]
-xcode = "unknown"
-sdk = "MacOSX.sdk"
+xcode = "Xcode 26.6 Build version 17F113"
+sdk = "MacOSX26.5.sdk"
 clang = "Apple clang version 21.0.0 (clang-2100.1.1.101)"
 
 [sources]
@@ -365,7 +365,7 @@ clang = "Apple clang version 21.0.0 (clang-2100.1.1.101)"
 "guest/kext/src/AppleGraphicsDeviceControl.hpp" = "2662c190f4d129534ad179fab8484265e0ff9eb46ea80826d0b03a9feb92b6a0"
 "guest/kext/src/Info-arm64e.plist" = "c9cb6a1e18da110daba26683e5108aa5386738a3daa048c94bcf80fb44abe5f3"
 "guest/kext/src/Info.plist" = "1089ced01ec0771c7308da32cd3c187ed87aea49a659d52a1605b83029aa5927"
-"guest/kext/src/ReimsGraphics.cpp" = "39b285412605f2ebd47d30104ef2ea2b0047ce16c6e2831cd1a99a4c36ab311c"
+"guest/kext/src/ReimsGraphics.cpp" = "ebacc919bd316ac2ca42659e7e4ae8e2640efa5274a205fadea851c970a9aae6"
 "guest/kext/src/ReimsGraphics.hpp" = "a9ba2287823fe0a9ad8c24540359a8bdc0a578ff817e59c5de16929cdab91311"
 "guest/kext/src/ReimsGraphicsMobile.cpp" = "c6156c4767c0971e9b402c786772d64eed89dcc507013682c2318779254c80ee"
 "guest/kext/src/ReimsGraphicsPointer.cpp" = "83653aeeca90dbea6355ac7af356a765fe055448a91afc0e8ca1ba2b2c833ecc"
