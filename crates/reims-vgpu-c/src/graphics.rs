@@ -546,6 +546,9 @@ pub struct RvgGraphicsDeviceConfig {
     /// through each move in several processes, which takes an emulated guest much CPU time. At
     /// 0 it is sent each move as it comes. Refused (RVG_ERR_INVALID_ARGUMENT): any other value.
     pub guest_cpu_emulated: u32,
+    /// Start with clipboard sharing off (1) or on (0). The current host preference applies
+    /// even when loading a snapshot. Other values are RVG_ERR_INVALID_ARGUMENT.
+    pub clipboard_disabled: u32,
 }
 
 // SAFETY: repr(C), a u32 first; pointers and u32s.
@@ -671,6 +674,11 @@ unsafe fn create(
         1 => true,
         _ => return RVG_ERR_INVALID_ARGUMENT,
     };
+    let clipboard_disabled = match c.clipboard_disabled {
+        0 => false,
+        1 => true,
+        _ => return RVG_ERR_INVALID_ARGUMENT,
+    };
     let pool_host_memory = match c.pool_host_memory {
         0 => false,
         1 => true,
@@ -748,6 +756,7 @@ unsafe fn create(
         memory_map,
         guest_arch,
         guest_cpu_emulated,
+        clipboard_disabled,
         pool,
         pool_host_memory,
         headless_mode: Some((c.headless_mode_width, c.headless_mode_height)),
@@ -1094,6 +1103,46 @@ pub unsafe extern "C" fn rvg_graphics_device_scanouts_open(
         // SAFETY: the caller's contract.
         let d = unsafe { live(device, "rvg_graphics_device_scanouts_open") };
         u32::from(d.device.scanouts_open())
+    })
+}
+
+/// Whether the host permits clipboard sharing (1 or 0), independent of keyboard focus.
+/// On any thread, with or without the host lock. Waits for nothing and never calls back.
+///
+/// # Safety
+/// `device` is a live graphics device handle.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rvg_graphics_device_clipboard_enabled(
+    device: *const RvgGraphicsDevice,
+) -> u32 {
+    ffi::export(|| {
+        // SAFETY: the caller's contract.
+        let d = unsafe { live(device, "rvg_graphics_device_clipboard_enabled") };
+        u32::from(d.device.clipboard_enabled())
+    })
+}
+
+/// Allow clipboard sharing (1) or stop it (0), leaving both clipboards intact. Other values
+/// or a NULL device give RVG_ERR_INVALID_ARGUMENT. Guest resets and snapshot loads preserve
+/// the preference. On any thread, with or without the host lock. Never calls back.
+///
+/// # Safety
+/// `device` is NULL or a live graphics device handle.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rvg_graphics_device_set_clipboard_enabled(
+    device: *mut RvgGraphicsDevice,
+    enabled: u32,
+) -> RvgStatus {
+    ffi::export(|| {
+        // SAFETY: the caller's contract.
+        let Some(d) = (unsafe { handle::get(device) }) else {
+            return RVG_ERR_INVALID_ARGUMENT;
+        };
+        match enabled {
+            0 | 1 => d.device.set_clipboard_enabled(enabled == 1),
+            _ => return RVG_ERR_INVALID_ARGUMENT,
+        }
+        RVG_OK
     })
 }
 
